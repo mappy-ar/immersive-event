@@ -52,6 +52,8 @@ export const STR = {
     attendeePhotos: 'Fotos de los participantes', upload: 'Subir', wasThere: 'Estuvo', joinedOnly: 'Se anotó',
     resetAll: 'Reiniciar todo', venue: 'Pantalla del lugar', venueBack: 'Volver al celular',
     nowPlaying: 'Pedidos de temas', ordersFeed: 'Pedidos en barra', atVenue: 'en el lugar', shoutHint: 'Mandá tu alerta desde Mappy Live',
+    you: 'Vos', streamChat: 'Transmisión + chat', requests: 'Pedidos', tapHint: 'tocá una zona o caminá',
+    zones: { music: 'DJ', menu: 'Barra', stream: 'Pantalla', alerts: 'Alertas', polls: 'Encuesta' },
     online: 'en el lugar',
   },
   en: {
@@ -105,6 +107,8 @@ export const STR = {
     attendeePhotos: 'Attendee photos', upload: 'Upload', wasThere: 'Was there', joinedOnly: 'Signed up',
     resetAll: 'Reset everything', venue: 'Venue screen', venueBack: 'Back to phone',
     nowPlaying: 'Track requests', ordersFeed: 'Bar orders', atVenue: 'at the venue', shoutHint: 'Send your shout-out from Mappy Live',
+    you: 'You', streamChat: 'Live stream + chat', requests: 'Requests', tapHint: 'tap a zone or walk',
+    zones: { music: 'DJ', menu: 'Bar', stream: 'Screen', alerts: 'Shout-outs', polls: 'Poll' },
     online: 'on site',
   },
   pt: {
@@ -158,6 +162,8 @@ export const STR = {
     attendeePhotos: 'Fotos dos participantes', upload: 'Enviar', wasThere: 'Esteve lá', joinedOnly: 'Inscrito',
     resetAll: 'Reiniciar tudo', venue: 'Tela do local', venueBack: 'Voltar ao celular',
     nowPlaying: 'Pedidos de música', ordersFeed: 'Pedidos no bar', atVenue: 'no local', shoutHint: 'Mande seu alerta pelo Mappy Live',
+    you: 'Você', streamChat: 'Transmissão + chat', requests: 'Pedidos', tapHint: 'toque numa zona ou ande',
+    zones: { music: 'DJ', menu: 'Bar', stream: 'Telão', alerts: 'Alertas', polls: 'Enquete' },
     online: 'no local',
   },
 }

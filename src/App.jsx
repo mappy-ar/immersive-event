@@ -141,7 +141,7 @@ export default function App() {
         <div className="langs in-phone">
           {LANGS.map((l) => <button key={l} className={l === lang ? 'on' : ''} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
         </div>
-        {ev && isJoined && view !== 'warp' && (
+        {ev && isJoined && view !== 'warp' && !(view === 'hub' && tab === 'during' && onSite) && (
           <Widget ev={ev} t={t} lang={lang} now={now} dist={distMeters != null ? fmtDist(distMeters) : null} arrived={onSite}
             onOpen={() => { setView('hub'); if (onSite) setTab('during') }} />
         )}

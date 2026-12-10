@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase'
 import { L } from './lib/i18n'
 import { fmtDist, money, phaseOf } from './lib/time'
+import { Game } from './Game'
 
 const I = {
   cal: 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
@@ -39,7 +40,7 @@ export function Hub({ ev, t, lang, now, me, live, dist, arrived, tab, setTab, on
       <div className="hub-body">
         {tab === 'pre' && <Pre ev={ev} t={t} lang={lang} live={live} onLeave={onLeave} />}
         {tab === 'during' && (arrived && ph !== 'post'
-          ? <During ev={ev} t={t} lang={lang} me={me} live={live} />
+          ? <Game ev={ev} t={t} lang={lang} me={me} live={live} onExit={() => setTab('pre')} />
           : <Locked t={t} dist={dist} />)}
         {tab === 'post' && (ph === 'post'
           ? <Post ev={ev} t={t} me={me} live={live} />
@@ -208,7 +209,7 @@ function During({ ev, t, lang, me, live }) {
   )
 }
 
-function Menu({ t, lang, me, ev, live }) {
+export function Menu({ t, lang, me, ev, live }) {
   const [cart, setCart] = useState({})
   const [ok, setOk] = useState(false)
   const total = live.menu.reduce((s, i) => s + (cart[i.id] || 0) * i.price, 0)
@@ -241,7 +242,7 @@ function Menu({ t, lang, me, ev, live }) {
   )
 }
 
-function Music({ t, me, ev, live }) {
+export function Music({ t, me, ev, live }) {
   const [title, setTitle] = useState(''); const [artist, setArtist] = useState('')
   const [up, setUp] = useState({})
   const send = async () => {
@@ -273,7 +274,7 @@ function Music({ t, me, ev, live }) {
   )
 }
 
-function Polls({ t, lang, me, live }) {
+export function Polls({ t, lang, me, live }) {
   return (
     <div className="stack">
       {live.polls.filter((p) => p.active).map((p) => {
@@ -301,7 +302,7 @@ function Polls({ t, lang, me, live }) {
   )
 }
 
-function Chat({ t, me, ev, live }) {
+export function Chat({ t, me, ev, live }) {
   const [txt, setTxt] = useState('')
   const msgs = useMemo(() => live.messages.filter((m) => m.kind !== 'organizer').slice(-40), [live.messages])
   useEffect(() => { document.getElementById('chat-end')?.scrollIntoView({ behavior: 'smooth' }) }, [msgs.length])
@@ -330,7 +331,7 @@ function Chat({ t, me, ev, live }) {
   )
 }
 
-function Stream({ ev }) {
+export function Stream({ ev }) {
   if (!ev.stream_url) return null
   return (
     <div className="stream">
@@ -340,7 +341,7 @@ function Stream({ ev }) {
   )
 }
 
-function Alerts({ t, me, ev }) {
+export function Alerts({ t, me, ev }) {
   const [txt, setTxt] = useState('')
   const [sent, setSent] = useState(false)
   const send = async () => {
