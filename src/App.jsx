@@ -40,7 +40,7 @@ export default function App() {
     supabase.from('live_participants').select('event_id,device_id').then(({ data }) => {
       const c = {}, j = {}
       ;(data || []).forEach((p) => { c[p.event_id] = (c[p.event_id] || 0) + 1; if (p.device_id === getDevice()) j[p.event_id] = true })
-      setCounts(c); setJoined(j)
+      setCounts(c); setJoined((prev) => ({ ...prev, ...j }))
     })
   }, [view])
 

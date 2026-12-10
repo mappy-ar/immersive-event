@@ -225,7 +225,7 @@ function Chat({ t, me, ev, live }) {
     <div className="chat">
       <div className="chat-list">
         {msgs.map((m) => (
-          <div key={m.id} className={`msg ${m.device_id === me.device ? 'me' : ''} ${m.kind}`}>
+          <div key={m.id} className={`msg ${m.device_id === me.device ? "me" : ""} k-${m.kind}`}>
             <span className="av">{m.avatar}</span>
             <div><small>{m.display_name}</small><p>{m.kind === 'alert' ? '📣 ' : ''}{m.body}</p></div>
           </div>
