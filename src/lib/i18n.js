@@ -54,6 +54,8 @@ export const STR = {
     nowPlaying: 'Pedidos de temas', ordersFeed: 'Pedidos en barra', atVenue: 'en el lugar', shoutHint: 'Mandá tu alerta desde Mappy Live',
     you: 'Vos', streamChat: 'Transmisión + chat', requests: 'Pedidos', tapHint: 'tocá una zona o caminá',
     zones: { music: 'DJ', menu: 'Barra', stream: 'Pantalla', alerts: 'Alertas', polls: 'Encuesta' },
+    help: 'Ayuda', settings: 'Ajustes', showNames: 'Mostrar nombres', leavePlace: 'Salir del lugar', walkHelp: 'Tocá el piso para caminar. Tocá una zona para usarla.',
+    zoneHelp: { music: 'sugerí y votá temas', menu: 'pedí tragos y comida', stream: 'mirá el vivo y chateá', alerts: 'mandá un mensaje que se escucha en el lugar', polls: 'votá en la encuesta' },
     online: 'en el lugar',
   },
   en: {
@@ -109,6 +111,8 @@ export const STR = {
     nowPlaying: 'Track requests', ordersFeed: 'Bar orders', atVenue: 'at the venue', shoutHint: 'Send your shout-out from Mappy Live',
     you: 'You', streamChat: 'Live stream + chat', requests: 'Requests', tapHint: 'tap a zone or walk',
     zones: { music: 'DJ', menu: 'Bar', stream: 'Screen', alerts: 'Shout-outs', polls: 'Poll' },
+    help: 'Help', settings: 'Settings', showNames: 'Show names', leavePlace: 'Leave the venue', walkHelp: 'Tap the floor to walk. Tap a zone to use it.',
+    zoneHelp: { music: 'suggest and upvote tracks', menu: 'order drinks and food', stream: 'watch live and chat', alerts: 'send a message heard at the venue', polls: 'vote in the poll' },
     online: 'on site',
   },
   pt: {
@@ -164,6 +168,8 @@ export const STR = {
     nowPlaying: 'Pedidos de música', ordersFeed: 'Pedidos no bar', atVenue: 'no local', shoutHint: 'Mande seu alerta pelo Mappy Live',
     you: 'Você', streamChat: 'Transmissão + chat', requests: 'Pedidos', tapHint: 'toque numa zona ou ande',
     zones: { music: 'DJ', menu: 'Bar', stream: 'Telão', alerts: 'Alertas', polls: 'Enquete' },
+    help: 'Ajuda', settings: 'Ajustes', showNames: 'Mostrar nomes', leavePlace: 'Sair do local', walkHelp: 'Toque no chão para andar. Toque numa zona para usar.',
+    zoneHelp: { music: 'sugira e vote músicas', menu: 'peça drinks e comida', stream: 'assista ao vivo e converse', alerts: 'mande uma mensagem ouvida no local', polls: 'vote na enquete' },
     online: 'no local',
   },
 }

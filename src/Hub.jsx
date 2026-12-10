@@ -16,7 +16,7 @@ export const Ic = ({ n }) => (
   <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={I[n]} /></svg>
 )
 
-export function Hub({ ev, t, lang, now, me, live, dist, arrived, tab, setTab, onBack, onLeave }) {
+export function Hub({ ev, t, lang, now, me, live, dist, arrived, tab, setTab, onBack, onLeave, gameProps }) {
   const ph = phaseOf(ev, now)
   return (
     <div className="screen hub">
@@ -40,7 +40,7 @@ export function Hub({ ev, t, lang, now, me, live, dist, arrived, tab, setTab, on
       <div className="hub-body">
         {tab === 'pre' && <Pre ev={ev} t={t} lang={lang} live={live} onLeave={onLeave} />}
         {tab === 'during' && (arrived && ph !== 'post'
-          ? <Game ev={ev} t={t} lang={lang} me={me} live={live} onExit={() => setTab('pre')} />
+          ? <Game ev={ev} t={t} lang={lang} me={me} live={live} onExit={() => setTab('pre')} {...gameProps} />
           : <Locked t={t} dist={dist} />)}
         {tab === 'post' && (ph === 'post'
           ? <Post ev={ev} t={t} me={me} live={live} />

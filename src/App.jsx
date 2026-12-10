@@ -150,7 +150,8 @@ export default function App() {
         {view === 'warp' && ev && <Warp ev={ev} t={t} lang={lang} onDone={() => setView('hub')} />}
         {view === 'hub' && ev && (
           <Hub ev={ev} t={t} lang={lang} now={now} me={me} live={live} tab={tab} setTab={setTab}
-            dist={distMeters != null ? fmtDist(distMeters) : null} arrived={onSite} onBack={() => setView('list')} onLeave={leave} />
+            dist={distMeters != null ? fmtDist(distMeters) : null} arrived={onSite} onBack={() => setView('list')} onLeave={leave}
+            gameProps={{ onCrowd: () => simulateCrowd(ev, live), onVenue: () => setView('venue'), onLeavePlace: () => { setSim((s) => ({ ...s, place: 'way' })); setTab('pre') } }} />
         )}
         {toast && <div key={toast.k} className="toast">{toast.msg}</div>}
         {live.lastAlert && (
