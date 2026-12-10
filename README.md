@@ -18,7 +18,10 @@ It is a new product born inside **Mappy**, the platform that gets Rosario off th
    - 📺 watch the live stream
    - 📣 shout-outs read out loud at the venue
    Each module is switched on/off by the organizer.
-5. **After** — next stage (shared album, ratings, people you met).
+5. **After** — rate with stars and leave a review, upload your photos (Supabase Storage), see everyone's photos, who went and messages from the host.
+6. **Venue screen** — a TV view for the bar: track queue, incoming bar orders, live poll, chat and shout-outs that take over the screen and are **read out loud**.
+
+You can leave an event at any time, and the **Reset everything** button wipes this device and starts over.
 
 ## 🧪 Simulator (for judges)
 
@@ -30,8 +33,9 @@ You don't need to be in Rosario. The simulator panel lets you jump in time (−3
 
 ## Supabase
 
-- **Postgres** — `live_events`, `live_participants`, `live_menu_items`, `live_orders`, `live_songs`, `live_polls`, `live_poll_votes`, `live_messages` ([migration](supabase/migrations/20261210_live_schema.sql), [seed](supabase/seed.sql))
-- **Realtime** — participants, orders, songs, poll votes, chat and shout-outs stream to every connected device
+- **Postgres** — `live_events`, `live_participants`, `live_menu_items`, `live_orders`, `live_songs`, `live_polls`, `live_poll_votes`, `live_messages`, `live_reviews`, `live_photos` ([migration](supabase/migrations/20261210_live_schema.sql), [seed](supabase/seed.sql))
+- **Realtime** — participants, orders, songs, poll votes, chat, shout-outs, reviews and photos stream to every connected device
+- **Storage** — public `live-photos` bucket for attendee uploads
 - **RLS** on every table; writes limited to inserts, song upvotes through a `security definer` RPC
 - Client: `@supabase/supabase-js` with the publishable key
 
