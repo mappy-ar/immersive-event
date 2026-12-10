@@ -61,3 +61,24 @@ values ('run-costanera',
  '{"es":["Agua","Gorra"],"en":["Water","Cap"],"pt":["Água","Boné"]}',
  '{"es":"Punto de encuentro: escalinata del Monumento.","en":"Meeting point: Monument stairs.","pt":"Ponto de encontro: escadaria do Monumento."}',
  '{"menu":false,"music":false,"polls":true,"chat":true,"stream":false,"alerts":true}');
+
+-- Post-event demo content
+with ev as (select id from live_events where slug='sunset-rio')
+insert into live_messages (event_id,device_id,display_name,avatar,kind,body)
+select ev.id,'organizer','Mappy Sessions','🎤','organizer',x from ev, (values
+ ('¡Gracias por venir! Fue una noche increíble frente al río 💜'),
+ ('Las fotos oficiales se suben mañana. Subí las tuyas acá abajo.'),
+ ('Próxima fecha: enero. Te avisamos por Mappy.')) v(x);
+with ev as (select id from live_events where slug='sunset-rio')
+insert into live_reviews (event_id,device_id,display_name,avatar,stars,body)
+select ev.id,d,n,a,s,b from ev,(values
+ ('seed-1','Sofi','🌻',5,'El atardecer + el set = perfecto. Volvería mañana.'),
+ ('seed-2','Juanma','🎧',4,'Muy buena música, la barra un poco lenta.'),
+ ('seed-6','Tomi','🔥',5,'Best night in Rosario')) v(d,n,a,s,b);
+with ev as (select id from live_events where slug='sunset-rio')
+insert into live_photos (event_id,device_id,display_name,url)
+select ev.id,d,n,u from ev,(values
+ ('seed-1','Sofi','https://images.unsplash.com/photo-1506157786151-b8491531f063?w=600&q=60'),
+ ('seed-3','Caro','https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=600&q=60'),
+ ('seed-6','Tomi','https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&q=60'),
+ ('seed-5','Lu','https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=600&q=60')) v(d,n,u);
