@@ -78,8 +78,8 @@ export function Game({ ev, t, lang, me, live, onExit }) {
       const r = wrap.current.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1)
       c.width = r.width * dpr; c.height = r.height * dpr; c.style.width = r.width + 'px'; c.style.height = r.height + 'px'
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const s = Math.min(r.width / 120, r.height / 95)
-      view.current = { w: r.width, h: r.height, s, cx: r.width / 2, cy: r.height * 0.2 }
+      const s = Math.min(r.width / 112, r.height / 80)
+      view.current = { w: r.width, h: r.height, s, cx: r.width / 2, cy: r.height / 2 - 50 * 0.62 * s + 10 }
     }
     resize()
     const ro = new ResizeObserver(resize); ro.observe(wrap.current)
