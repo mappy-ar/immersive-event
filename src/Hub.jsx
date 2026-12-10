@@ -3,6 +3,7 @@ import { supabase } from './lib/supabase'
 import { L } from './lib/i18n'
 import { fmtDist, money, phaseOf } from './lib/time'
 import { Game } from './Game'
+import { Face } from './lib/face'
 
 const I = {
   cal: 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
@@ -93,7 +94,7 @@ function Pre({ ev, t, lang, live, onLeave }) {
       <span className="kicker">{t.people} · {live.participants.length}</span>
       <div className="people-row">
         {live.participants.map((p) => (
-          <span key={p.id} className={`person ${p.status}`}><i>{p.avatar}</i><small>{p.display_name}</small></span>
+          <span key={p.id} className={`person ${p.status}`}><Face id={p.device_id} size={50} /><small>{p.display_name}</small></span>
         ))}
       </div>
 
@@ -165,7 +166,7 @@ function Post({ ev, t, me, live }) {
       <span className="kicker">{t.reviews} · ★ {avg.toFixed(1)} ({live.reviews.length})</span>
       <div className="group">
         {live.reviews.map((r) => (
-          <div key={r.id} className="g-row"><i className="av">{r.avatar}</i><span><b className="rv-name">{r.display_name} <em>{'★'.repeat(r.stars)}</em></b>{r.body && <small>{r.body}</small>}</span></div>
+          <div key={r.id} className="g-row"><Face id={r.device_id} size={36} /><span><b className="rv-name">{r.display_name} <em>{'★'.repeat(r.stars)}</em></b>{r.body && <small>{r.body}</small>}</span></div>
         ))}
       </div>
 
@@ -177,7 +178,7 @@ function Post({ ev, t, me, live }) {
 
       <span className="kicker">{t.people} · {live.participants.length}</span>
       <div className="group">
-        {live.participants.map((p) => <div key={p.id} className="g-row"><i className="av">{p.avatar}</i><span>{p.display_name}<small>{p.status === 'arrived' ? '📍 ' + t.wasThere : t.joinedOnly}</small></span></div>)}
+        {live.participants.map((p) => <div key={p.id} className="g-row"><Face id={p.device_id} size={36} /><span>{p.display_name}<small>{p.status === 'arrived' ? '📍 ' + t.wasThere : t.joinedOnly}</small></span></div>)}
       </div>
     </div>
   )
@@ -317,7 +318,7 @@ export function Chat({ t, me, ev, live }) {
       <div className="chat-list">
         {msgs.map((m) => (
           <div key={m.id} className={`msg ${m.device_id === me.device ? "me" : ""} k-${m.kind}`}>
-            <span className="av">{m.avatar}</span>
+            <Face id={m.device_id} size={28} />
             <div><small>{m.display_name}</small><p>{m.kind === 'alert' ? '📣 ' : ''}{m.body}</p></div>
           </div>
         ))}

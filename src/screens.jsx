@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { L } from './lib/i18n'
 import { fmtDate, phaseOf, splitMs } from './lib/time'
+import { faceUrl } from './lib/face'
 
 const CAT = { music: '🎶', sport: '🏃', culture: '🎭', food: '🍽️' }
 
@@ -48,7 +49,7 @@ export function Synopsis({ ev, t, lang, people, onBack, onJoin, joined }) {
         <p className="syn-text">{L(ev.synopsis, lang)}</p>
         <div className="row gap">
           <div className="facepile">
-            {people.slice(0, 6).map((p) => <span key={p.id} title={p.display_name}>{p.avatar}</span>)}
+            {people.slice(0, 6).map((p) => <img key={p.id} title={p.display_name} src={faceUrl(p.device_id)} alt="" />)}
           </div>
           <span className="muted">{people.length} {t.going}</span>
         </div>
