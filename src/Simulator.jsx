@@ -33,7 +33,7 @@ export async function simulateCrowd(ev, live) {
 export function Simulator({ t, ev, sim, setSim, onCrowd, open, setOpen, phase }) {
   const start = ev ? new Date(ev.starts_at).getTime() : 0
   const end = ev ? new Date(ev.ends_at).getTime() : 0
-  const jump = (target) => setSim((s) => ({ ...s, offset: target - Date.now() }))
+  const jump = (target, k) => setSim((s) => ({ ...s, offset: target - Date.now(), tkey: k }))
   const T = [
     ['t3d', start - 3 * 86400000 + 60000, 'pre'],
     ['t1h', start - 3600000, 'pre'],
@@ -52,8 +52,8 @@ export function Simulator({ t, ev, sim, setSim, onCrowd, open, setOpen, phase })
           <>
             <b className="small">⏱ {t.simTime}</b>
             <div className="sim-row">
-              {T.map(([k, at, ph]) => (
-                <button key={k} className={phase === ph ? 'on' : ''} onClick={() => jump(at)}>{t[k]}</button>
+              {T.map(([k, at]) => (
+                <button key={k} className={sim.tkey === k ? 'on' : ''} onClick={() => jump(at, k)}>{t[k]}</button>
               ))}
             </div>
             <b className="small">📍 {t.simPlace}</b>

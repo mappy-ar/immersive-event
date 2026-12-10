@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { L } from './lib/i18n'
 import { fmtDate, phaseOf, splitMs } from './lib/time'
 
@@ -66,10 +66,13 @@ export function Synopsis({ ev, t, lang, people, onBack, onJoin, joined }) {
 
 // The "travel / connect" transition into the event
 export function Warp({ ev, t, lang, onDone }) {
+  // Keep the latest callback in a ref so the 1s app tick doesn't restart the timer
+  const done = useRef(onDone)
+  done.current = onDone
   useEffect(() => {
-    const id = setTimeout(onDone, 2800)
+    const id = setTimeout(() => done.current(), 2800)
     return () => clearTimeout(id)
-  }, [onDone])
+  }, [])
   return (
     <div className="warp" onClick={onDone}>
       <div className="warp-stars">{Array.from({ length: 60 }).map((_, i) => <i key={i} style={{ '--a': `${i * 6}deg`, '--d': `${(i % 7) * 0.12}s` }} />)}</div>
