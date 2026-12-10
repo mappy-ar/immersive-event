@@ -173,7 +173,7 @@ export function Game({ ev, t, lang, me, live, onExit, onCrowd, onVenue, onLeaveP
       })
       ;[...A].sort((p, q) => p.y - q.y).forEach((a) => {
         const x = X(a.x), y = Y(a.y), sway = a.moving ? Math.sin(now / 90 + a.ph) : Math.sin(now / 300 + a.ph) * 0.4
-        ctx.save(); ctx.translate(x, y)
+        ctx.save(); ctx.translate(x, y); ctx.scale(1.3, 1.3)
         ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(1.5, 2.5, 9, 7, 0, 0, 7); ctx.fill()
         if (a.me) { ctx.strokeStyle = '#CA00FF'; ctx.lineWidth = 2; ctx.shadowColor = '#CA00FF'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(0, 0, 14 + Math.sin(now / 250) * 2, 0, 7); ctx.stroke(); ctx.shadowBlur = 0 }
         ctx.rotate(a.dir)
