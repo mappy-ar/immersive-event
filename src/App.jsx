@@ -6,6 +6,7 @@ import { useEventLive } from './hooks/useEventLive'
 import { EventList, Synopsis, Warp, Widget, Logo } from './screens'
 import { Hub } from './Hub'
 import { Simulator, simulateCrowd } from './Simulator'
+import { Venue } from './Venue'
 
 const AVATARS = ['😎', '🦄', '🌈', '🐙', '🌵', '🍉', '🎸', '🪩', '🐝', '🌊']
 const PLACE_M = { home: 4200, way: 850, there: 25 }
@@ -85,16 +86,10 @@ export default function App() {
     lastPhase.current = phase
   }, [phase, isJoined, notify, t, ev, lang])
 
-  // Shout-outs heard at the venue (speech synthesis)
+  // Phone shows the shout-out briefly; the venue screen speaks it out loud
   useEffect(() => {
-    const a = live.lastAlert
-    if (!a) return
-    try {
-      const u = new SpeechSynthesisUtterance(`${a.display_name}: ${a.body}`)
-      u.lang = { es: 'es-AR', en: 'en-US', pt: 'pt-BR' }[lang]
-      speechSynthesis.speak(u)
-    } catch { /* no speech */ }
-    const id = setTimeout(live.clearAlert, 5000)
+    if (!live.lastAlert || view === 'venue') return
+    const id = setTimeout(live.clearAlert, 4000)
     return () => clearTimeout(id)
   }, [live.lastAlert]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -109,8 +104,28 @@ export default function App() {
     setJoined((j) => ({ ...j, [ev.id]: true }))
   }
 
+  const leave = async () => {
+    await supabase.from('live_participants').delete().eq('event_id', ev.id).eq('device_id', me.device)
+    setJoined((j) => ({ ...j, [ev.id]: false }))
+    setSim({ offset: 0, place: 'home' }); setTab('pre'); setView('list')
+  }
+
+  // Wipes this device: leaves every event, clears saved settings and starts over
+  const resetAll = async () => {
+    await supabase.from('live_participants').delete().eq('device_id', me.device)
+    try { ['ml_device', 'ml_name', 'ml_avatar', 'ml_lang'].forEach((k) => localStorage.removeItem(k)) } catch { /* ignore */ }
+    location.reload()
+  }
+
+  const resetBtn = <button className="reset-all" onClick={resetAll}>↺ {t.resetAll}</button>
+
+  if (view === 'venue' && ev) {
+    return (<>{resetBtn}<Venue ev={ev} t={t} lang={lang} now={now} live={live} onBack={() => setView('hub')} /></>)
+  }
+
   return (
     <div className="stage">
+      {resetBtn}
       <div className="side-intro">
         <Logo />
         <h1>{t.tagline}</h1>
@@ -135,7 +150,7 @@ export default function App() {
         {view === 'warp' && ev && <Warp ev={ev} t={t} lang={lang} onDone={() => setView('hub')} />}
         {view === 'hub' && ev && (
           <Hub ev={ev} t={t} lang={lang} now={now} me={me} live={live} tab={tab} setTab={setTab}
-            dist={distMeters != null ? fmtDist(distMeters) : null} arrived={onSite} onBack={() => setView('list')} />
+            dist={distMeters != null ? fmtDist(distMeters) : null} arrived={onSite} onBack={() => setView('list')} onLeave={leave} />
         )}
         {toast && <div key={toast.k} className="toast">{toast.msg}</div>}
         {live.lastAlert && (
@@ -148,7 +163,8 @@ export default function App() {
       </div>
 
       <Simulator t={t} ev={view === 'list' ? null : ev} sim={sim} setSim={setSim} phase={phase}
-        open={simOpen} setOpen={setSimOpen} onCrowd={() => ev && simulateCrowd(ev, live)} />
+        open={simOpen} setOpen={setSimOpen} onCrowd={() => ev && simulateCrowd(ev, live)}
+        onVenue={() => { setSimOpen(false); setView('venue') }} />
     </div>
   )
 }

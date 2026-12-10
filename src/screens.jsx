@@ -70,7 +70,7 @@ export function Warp({ ev, t, lang, onDone }) {
   const done = useRef(onDone)
   done.current = onDone
   useEffect(() => {
-    const id = setTimeout(() => done.current(), 2800)
+    const id = setTimeout(() => done.current(), 1500)
     return () => clearTimeout(id)
   }, [])
   return (
