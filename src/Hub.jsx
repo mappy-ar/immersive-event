@@ -1,16 +1,33 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase'
 import { L } from './lib/i18n'
-import { fmtDate, fmtDist, money, phaseOf } from './lib/time'
+import { fmtDist, money, phaseOf } from './lib/time'
 
-export function Hub({ ev, t, lang, now, me, live, dist, arrived, tab, setTab, onBack }) {
+const I = {
+  cal: 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
+  clock: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
+  pin: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+  shirt: 'M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z',
+  users: 'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+}
+export const Ic = ({ n }) => (
+  <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={I[n]} /></svg>
+)
+
+export function Hub({ ev, t, lang, now, me, live, dist, arrived, tab, setTab, onBack, onLeave }) {
   const ph = phaseOf(ev, now)
   return (
     <div className="screen hub">
-      <div className="hub-top" style={{ backgroundImage: `url(${ev.cover_url})` }}>
-        <button className="ghost back" onClick={onBack}>← {t.back}</button>
-        <div className="syn-grad" />
+      <div className="hub-top">
+        <div className="hub-blur" style={{ backgroundImage: `url(${ev.cover_url})` }} />
+        <button className="ghost back" onClick={onBack} aria-label={t.back}>←</button>
+        <img className="hub-cover" src={ev.cover_url} alt="" />
+      </div>
+      <div className="hub-head">
+        <span className="kicker">{t.cat[ev.category] || ev.category} · {ev.organizer_name}</span>
         <h2>{L(ev.title, lang)}</h2>
+        <p className="muted">{L(ev.tagline, lang)}</p>
       </div>
       <nav className="tabs">
         {['pre', 'during', 'post'].map((k) => (
@@ -20,53 +37,72 @@ export function Hub({ ev, t, lang, now, me, live, dist, arrived, tab, setTab, on
         ))}
       </nav>
       <div className="hub-body">
-        {tab === 'pre' && <Pre ev={ev} t={t} lang={lang} live={live} />}
+        {tab === 'pre' && <Pre ev={ev} t={t} lang={lang} live={live} onLeave={onLeave} />}
         {tab === 'during' && (arrived && ph !== 'post'
           ? <During ev={ev} t={t} lang={lang} me={me} live={live} />
           : <Locked t={t} dist={dist} />)}
-        {tab === 'post' && <Post t={t} />}
+        {tab === 'post' && (ph === 'post'
+          ? <Post ev={ev} t={t} me={me} live={live} />
+          : <div className="locked"><div className="big-emoji">⏳</div><h3>{t.postLocked}</h3><p className="muted">{t.postLockedBody}</p></div>)}
       </div>
     </div>
   )
 }
 
-function Pre({ ev, t, lang, live }) {
+function Pre({ ev, t, lang, live, onLeave }) {
   const maps = `https://www.google.com/maps/dir/?api=1&destination=${ev.lat},${ev.lng}`
+  const loc = { es: 'es-AR', en: 'en-US', pt: 'pt-BR' }[lang]
+  const d = new Date(ev.starts_at)
+  const [done, setDone] = useState({})
+  const bring = L(ev.bring, lang) || []
   return (
-    <div className="stack">
-      <Info icon="🗓" label={t.when} value={fmtDate(ev.starts_at, lang)} />
-      <Info icon="📍" label={t.where} value={<>{ev.venue_name}<br /><span className="muted small">{ev.address}</span></>}
-        action={<a className="pill link" href={maps} target="_blank" rel="noreferrer">{t.directions} ↗</a>} />
-      <Info icon="🎤" label={t.organizer} value={ev.organizer_name} />
-      {ev.organizer_notes && <div className="card note"><b>💬 {t.notes}</b><p>{L(ev.organizer_notes, lang)}</p></div>}
-      <div className="grid2">
-        {ev.dress_code && <div className="card"><b>👕 {t.dress}</b><p>{L(ev.dress_code, lang)}</p></div>}
-        {ev.bring && <div className="card"><b>🎒 {t.bring}</b><ul>{(L(ev.bring, lang) || []).map((x) => <li key={x}>{x}</li>)}</ul></div>}
+    <div className="pre">
+      <div className="group">
+        <div className="g-row"><Ic n="cal" /><span className="cap">{d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
+        <div className="g-row"><Ic n="clock" /><span>{d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })} hs</span></div>
+        <div className="g-row"><Ic n="pin" /><span>{ev.venue_name}<small>{ev.address}</small></span></div>
+        <div className="g-row"><Ic n="mic" /><span>{ev.organizer_name}</span></div>
       </div>
-      <div className="card">
-        <b>👥 {t.people} · {live.participants.length}</b>
-        <div className="people">
-          {live.participants.map((p) => (
-            <span key={p.id} className={`person ${p.status}`}>{p.avatar}<small>{p.display_name}</small></span>
-          ))}
-        </div>
-      </div>
-      {ev.photos?.length > 0 && (
-        <div>
-          <b className="h-sec">📸 {t.photos}</b>
-          <div className="photos">{ev.photos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}</div>
-        </div>
-      )}
-    </div>
-  )
-}
 
-function Info({ icon, label, value, action }) {
-  return (
-    <div className="card info">
-      <span className="info-ic">{icon}</span>
-      <div className="grow"><span className="muted small">{label}</span><div>{value}</div></div>
-      {action}
+      <span className="kicker">{t.directions}</span>
+      <div className="map-card">
+        <div className="map-art"><span className="map-pin"><Ic n="pin" /></span></div>
+        <div className="map-foot">
+          <span>{ev.venue_name}<small>{ev.address}</small></span>
+          <a className="btn-ghost" href={maps} target="_blank" rel="noreferrer">{t.directions} ↗</a>
+        </div>
+      </div>
+
+      {ev.organizer_notes && (<><span className="kicker">{t.notes}</span><p className="note-text">{L(ev.organizer_notes, lang)}</p></>)}
+
+      {(ev.dress_code || bring.length > 0) && (
+        <>
+          <span className="kicker">{t.prep}</span>
+          <div className="group">
+            {ev.dress_code && <div className="g-row"><Ic n="shirt" /><span>{L(ev.dress_code, lang)}<small>{t.dress}</small></span></div>}
+            {bring.map((x) => (
+              <button key={x} className={`g-row check ${done[x] ? 'on' : ''}`} onClick={() => setDone((s) => ({ ...s, [x]: !s[x] }))}>
+                <span className="box">{done[x] ? '✓' : ''}</span><span>{x}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      <span className="kicker">{t.people} · {live.participants.length}</span>
+      <div className="people-row">
+        {live.participants.map((p) => (
+          <span key={p.id} className={`person ${p.status}`}><i>{p.avatar}</i><small>{p.display_name}</small></span>
+        ))}
+      </div>
+
+      {ev.photos?.length > 0 && (
+        <>
+          <span className="kicker">{t.photos}</span>
+          <div className="photos">{ev.photos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}</div>
+        </>
+      )}
+      <button className="leave" onClick={onLeave}>{t.leave}</button>
     </div>
   )
 }
@@ -82,12 +118,66 @@ function Locked({ t, dist }) {
   )
 }
 
-function Post({ t }) {
+function Post({ ev, t, me, live }) {
+  const mine = live.reviews.find((r) => r.device_id === me.device)
+  const [stars, setStars] = useState(0)
+  const [body, setBody] = useState('')
+  const [busy, setBusy] = useState(false)
+  const avg = live.reviews.length ? live.reviews.reduce((s, r) => s + r.stars, 0) / live.reviews.length : 0
+  const orgMsgs = live.messages.filter((m) => m.kind === 'organizer')
+  const send = async () => {
+    if (!stars) return
+    await supabase.from('live_reviews').insert({ event_id: ev.id, device_id: me.device, display_name: me.name || 'Guest', avatar: me.avatar, stars, body: body.trim().slice(0, 400) || null })
+  }
+  const upload = async (e) => {
+    const f = e.target.files?.[0]
+    if (!f) return
+    setBusy(true)
+    const path = `${ev.id}/${me.device}-${Date.now()}.${(f.name.split('.').pop() || 'jpg').toLowerCase()}`
+    const { error } = await supabase.storage.from('live-photos').upload(path, f, { contentType: f.type })
+    if (!error) {
+      const url = supabase.storage.from('live-photos').getPublicUrl(path).data.publicUrl
+      await supabase.from('live_photos').insert({ event_id: ev.id, device_id: me.device, display_name: me.name || 'Guest', url })
+    }
+    setBusy(false); e.target.value = ''
+  }
   return (
-    <div className="locked">
-      <div className="big-emoji">💜</div>
-      <h3>{t.postTitle}</h3>
-      <p className="muted">{t.postBody}</p>
+    <div className="pre">
+      <div className="post-hero"><span className="big-emoji">💜</span><h3>{t.postTitle}</h3></div>
+
+      {orgMsgs.length > 0 && (<>
+        <span className="kicker">{t.orgMsgs}</span>
+        <div className="group">{orgMsgs.map((m) => <div key={m.id} className="g-row"><Ic n="mic" /><span>{m.body}<small>{m.display_name}</small></span></div>)}</div>
+      </>)}
+
+      <span className="kicker">{t.rate}</span>
+      {mine ? (
+        <div className="group"><div className="g-row"><span className="stars-big">{'★'.repeat(mine.stars)}{'☆'.repeat(5 - mine.stars)}</span><span>{t.thanksReview}</span></div></div>
+      ) : (
+        <div className="group pad stack">
+          <div className="stars">{[1, 2, 3, 4, 5].map((n) => <button key={n} className={n <= stars ? 'on' : ''} onClick={() => setStars(n)} aria-label={`${n}`}>★</button>)}</div>
+          <textarea className="input" rows={3} placeholder={t.reviewPh} value={body} maxLength={400} onChange={(e) => setBody(e.target.value)} />
+          <button className="cta" disabled={!stars} onClick={send}>{t.sendReview}</button>
+        </div>
+      )}
+
+      <span className="kicker">{t.reviews} · ★ {avg.toFixed(1)} ({live.reviews.length})</span>
+      <div className="group">
+        {live.reviews.map((r) => (
+          <div key={r.id} className="g-row"><i className="av">{r.avatar}</i><span><b className="rv-name">{r.display_name} <em>{'★'.repeat(r.stars)}</em></b>{r.body && <small>{r.body}</small>}</span></div>
+        ))}
+      </div>
+
+      <span className="kicker">{t.attendeePhotos} · {live.photos.length}</span>
+      <div className="photo-grid">
+        <label className="upload">{busy ? '…' : '＋'}<small>{t.upload}</small><input type="file" accept="image/*" onChange={upload} hidden /></label>
+        {live.photos.map((p) => <figure key={p.id}><img src={p.url} alt="" loading="lazy" /><figcaption>{p.display_name}</figcaption></figure>)}
+      </div>
+
+      <span className="kicker">{t.people} · {live.participants.length}</span>
+      <div className="group">
+        {live.participants.map((p) => <div key={p.id} className="g-row"><i className="av">{p.avatar}</i><span>{p.display_name}<small>{p.status === 'arrived' ? '📍 ' + t.wasThere : t.joinedOnly}</small></span></div>)}
+      </div>
     </div>
   )
 }
@@ -213,7 +303,7 @@ function Polls({ t, lang, me, live }) {
 
 function Chat({ t, me, ev, live }) {
   const [txt, setTxt] = useState('')
-  const msgs = useMemo(() => live.messages.slice(-40), [live.messages])
+  const msgs = useMemo(() => live.messages.filter((m) => m.kind !== 'organizer').slice(-40), [live.messages])
   useEffect(() => { document.getElementById('chat-end')?.scrollIntoView({ behavior: 'smooth' }) }, [msgs.length])
   const send = async (e) => {
     e.preventDefault()
