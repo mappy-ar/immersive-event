@@ -30,7 +30,7 @@ export async function simulateCrowd(ev, live) {
   if (waiting.length) await supabase.from('live_participants').update({ status: 'arrived', arrived_at: new Date().toISOString() }).eq('id', pick(waiting).id)
 }
 
-export function Simulator({ t, ev, sim, setSim, onCrowd, open, setOpen, phase }) {
+export function Simulator({ t, ev, sim, setSim, onCrowd, onVenue, open, setOpen }) {
   const start = ev ? new Date(ev.starts_at).getTime() : 0
   const end = ev ? new Date(ev.ends_at).getTime() : 0
   const jump = (target, k) => setSim((s) => ({ ...s, offset: target - Date.now(), tkey: k }))
@@ -47,7 +47,6 @@ export function Simulator({ t, ev, sim, setSim, onCrowd, open, setOpen, phase })
       <div className="sim-body">
         <h3>🧪 {t.sim}</h3>
         <p className="muted small">{t.simHint}</p>
-        {!ev && <p className="small">← {t.see}</p>}
         {ev && (
           <>
             <b className="small">⏱ {t.simTime}</b>
@@ -65,6 +64,9 @@ export function Simulator({ t, ev, sim, setSim, onCrowd, open, setOpen, phase })
             <div className="sim-row">
               <button className="crowd" onClick={onCrowd}>👥 {t.crowd}</button>
               <button onClick={() => setSim({ offset: 0, place: 'home' })}>↺ {t.reset}</button>
+            </div>
+            <div className="sim-row">
+              <button className="venue-btn" onClick={onVenue}>📺 {t.venue}</button>
             </div>
           </>
         )}
