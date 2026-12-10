@@ -56,6 +56,7 @@ export const STR = {
     zones: { music: 'DJ', menu: 'Barra', stream: 'Pantalla', alerts: 'Alertas', polls: 'Encuesta' },
     help: 'Ayuda', settings: 'Ajustes', showNames: 'Mostrar nombres', leavePlace: 'Salir del lugar', walkHelp: 'Tocá el piso para caminar. Tocá una zona para usarla.',
     zoneHelp: { music: 'sugerí y votá temas', menu: 'pedí tragos y comida', stream: 'mirá el vivo y chateá', alerts: 'mandá un mensaje que se escucha en el lugar', polls: 'votá en la encuesta' },
+    vGoing: 'anotados', vOrders: 'pedidos', vSongs: 'temas pedidos', vMsgs: 'mensajes', vSales: 'ventas en barra', vPreparing: 'preparando', vReady: 'listo', vMenu: 'Carta de la barra', vWho: 'Quiénes están', vShouts: 'Últimas alertas', vScan: 'Escaneá y sumate', vScanSub: 'Pedí, elegí la música y votá desde tu celu',
     online: 'en el lugar',
   },
   en: {
@@ -113,6 +114,7 @@ export const STR = {
     zones: { music: 'DJ', menu: 'Bar', stream: 'Screen', alerts: 'Shout-outs', polls: 'Poll' },
     help: 'Help', settings: 'Settings', showNames: 'Show names', leavePlace: 'Leave the venue', walkHelp: 'Tap the floor to walk. Tap a zone to use it.',
     zoneHelp: { music: 'suggest and upvote tracks', menu: 'order drinks and food', stream: 'watch live and chat', alerts: 'send a message heard at the venue', polls: 'vote in the poll' },
+    vGoing: 'signed up', vOrders: 'orders', vSongs: 'track requests', vMsgs: 'messages', vSales: 'bar sales', vPreparing: 'preparing', vReady: 'ready', vMenu: 'Bar menu', vWho: "Who's here", vShouts: 'Latest shout-outs', vScan: 'Scan and join', vScanSub: 'Order, pick the music and vote from your phone',
     online: 'on site',
   },
   pt: {
@@ -170,6 +172,7 @@ export const STR = {
     zones: { music: 'DJ', menu: 'Bar', stream: 'Telão', alerts: 'Alertas', polls: 'Enquete' },
     help: 'Ajuda', settings: 'Ajustes', showNames: 'Mostrar nomes', leavePlace: 'Sair do local', walkHelp: 'Toque no chão para andar. Toque numa zona para usar.',
     zoneHelp: { music: 'sugira e vote músicas', menu: 'peça drinks e comida', stream: 'assista ao vivo e converse', alerts: 'mande uma mensagem ouvida no local', polls: 'vote na enquete' },
+    vGoing: 'inscritos', vOrders: 'pedidos', vSongs: 'músicas pedidas', vMsgs: 'mensagens', vSales: 'vendas no bar', vPreparing: 'preparando', vReady: 'pronto', vMenu: 'Cardápio do bar', vWho: 'Quem está aqui', vShouts: 'Últimos alertas', vScan: 'Escaneie e participe', vScanSub: 'Peça, escolha a música e vote pelo celular',
     online: 'no local',
   },
 }
