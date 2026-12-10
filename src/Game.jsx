@@ -2,38 +2,51 @@ import { useEffect, useRef, useState } from 'react'
 import { L } from './lib/i18n'
 import { Menu, Music, Polls, Chat, Stream, Alerts } from './Hub'
 
-// Venue zones in world coordinates (0..100). Each one is a feature you can walk to / tap.
+// Top-down venue plan (world 0..100 x 0..100). Each zone is a feature you can walk to / tap.
 const ZONES = [
-  { id: 'music', x: 50, y: 14, r: 13, c: '#CA00FF', ic: '🎧' },
-  { id: 'menu', x: 86, y: 52, r: 11, c: '#3ee08f', ic: '🍹' },
-  { id: 'stream', x: 14, y: 50, r: 11, c: '#4cc9ff', ic: '📺' },
-  { id: 'alerts', x: 28, y: 86, r: 9, c: '#ffb648', ic: '📣' },
-  { id: 'polls', x: 72, y: 86, r: 9, c: '#ff5fa2', ic: '📊' },
+  { id: 'music', x: 50, y: 22, w: 34, h: 13, c: '#CA00FF', ic: '🎧' },
+  { id: 'menu', x: 89, y: 56, w: 10, h: 38, c: '#3ee08f', ic: '🍹' },
+  { id: 'stream', x: 6, y: 50, w: 5, h: 26, c: '#4cc9ff', ic: '📺' },
+  { id: 'alerts', x: 14, y: 88, w: 12, h: 10, c: '#ffb648', ic: '📣' },
+  { id: 'polls', x: 74, y: 89, w: 11, h: 9, c: '#ff5fa2', ic: '📊' },
 ]
-const NPC = ['🧑', '👩', '🧔', '👱', '👧', '🧑‍🦱', '👩‍🦰', '🧑‍🦳', '👨', '🧕', '👩‍🦱', '🧑‍🎤']
-const COLORS = ['#BD2FFF', '#4cc9ff', '#3ee08f', '#ffb648', '#ff5fa2', '#DA8DFF', '#7aa2ff']
+const SHIRTS = ['#BD2FFF', '#4cc9ff', '#3ee08f', '#ffb648', '#ff5fa2', '#f4f1ea', '#7aa2ff', '#ff7a45', '#2dd4bf']
+const SKIN = ['#f1c7a3', '#d9a27c', '#b97a56', '#8d5a3b', '#f5d5b8']
+const HAIR = ['#2b1d14', '#5a3a22', '#e0b45c', '#111', '#8a3b1f', '#c9c9c9']
 const rnd = (a, b) => a + Math.random() * (b - a)
+// A free spot in front of a zone where a character can stand
+const spotNear = (z) => ({
+  music: [rnd(36, 64), rnd(31, 45)], menu: [rnd(76, 79), rnd(40, 72)], stream: [rnd(12, 24), rnd(40, 62)],
+  alerts: [rnd(20, 26), rnd(80, 90)], polls: [rnd(64, 68), rnd(80, 90)],
+}[z.id])
+const pickOf = (arr, i) => arr[i % arr.length]
 
-export function Game({ ev, t, lang, me, live, onExit }) {
+export function Game({ ev, t, lang, me, live, onExit, onCrowd, onVenue, onLeavePlace }) {
   const cv = useRef(null)
   const wrap = useRef(null)
   const ag = useRef([]) // agents
   const view = useRef({ w: 360, h: 700, s: 3, cx: 180, cy: 260 })
   const [sheet, setSheet] = useState(null)
   const [reqOpen, setReqOpen] = useState(false)
+  const [panel, setPanel] = useState(null) // 'help' | 'settings'
+  const [names, setNames] = useState(true)
+  const showNames = useRef(true)
+  showNames.current = names
 
   // Build / sync agents from participants (+ a few extras so the venue feels alive)
   useEffect(() => {
     const list = ag.current
     const want = [...live.participants]
-    while (want.length < 18) want.push({ id: 'npc' + want.length, display_name: '', avatar: NPC[want.length % NPC.length], device_id: 'npc' })
+    while (want.length < 22) want.push({ id: 'npc' + want.length, display_name: '', device_id: 'npc' })
     want.forEach((p, i) => {
       if (list.find((a) => a.id === p.id)) return
       const isMe = p.device_id === me.device
+      const n = list.length
       list.push({
-        id: p.id, name: isMe ? t.you : p.display_name, emoji: p.avatar, me: isMe,
-        x: isMe ? 50 : rnd(20, 80), y: isMe ? 92 : rnd(25, 80), tx: rnd(20, 80), ty: rnd(25, 80),
-        sp: rnd(6, 11), c: isMe ? '#ffffff' : COLORS[i % COLORS.length], ph: Math.random() * 6, wait: rnd(0, 3), bubble: null,
+        id: p.id, name: isMe ? t.you : p.display_name, me: isMe,
+        x: isMe ? 50 : rnd(20, 78), y: isMe ? 94 : rnd(38, 80), tx: rnd(20, 78), ty: rnd(38, 80), dir: 0,
+        sp: rnd(7, 12), shirt: isMe ? '#CA00FF' : pickOf(SHIRTS, n * 3 + 1), skin: pickOf(SKIN, n * 7 + 2), hair: pickOf(HAIR, n * 5 + 3),
+        ph: Math.random() * 6, wait: rnd(0, 3), bubble: null,
       })
     })
   }, [live.participants, me.device, t.you])
@@ -41,7 +54,7 @@ export function Game({ ev, t, lang, me, live, onExit }) {
   // Realtime activity is acted out in the scene
   const lastMsg = useRef(null), lastOrder = useRef(null), lastSong = useRef(null)
   const findAgent = (name) => ag.current.find((a) => !a.me && a.name === name) || ag.current.find((a) => !a.me && !a.name)
-  const goTo = (a, zid) => { const z = ZONES.find((q) => q.id === zid); if (a && z) { a.tx = z.x + rnd(-6, 6); a.ty = z.y + rnd(4, 9); a.wait = 4 } }
+  const goTo = (a, zid) => { const z = ZONES.find((q) => q.id === zid); if (a && z) { const [tx, ty] = spotNear(z); a.tx = tx; a.ty = ty; a.wait = 4 } }
   useEffect(() => {
     const m = live.messages.filter((x) => x.kind === 'chat' || x.kind === 'alert').at(-1)
     if (!m || m.id === lastMsg.current) return
@@ -70,7 +83,7 @@ export function Game({ ev, t, lang, me, live, onExit }) {
     if (a) { goTo(a, 'music'); a.bubble = { text: '🎵 ' + s.title, until: performance.now() + 4000 } }
   }, [live.songs, me.device])
 
-  // Render loop: isometric floor, glowing zones, walking characters
+  // Render loop: hand-drawn style top-down terrace by the river
   useEffect(() => {
     const c = cv.current, ctx = c.getContext('2d')
     let raf, last = performance.now()
@@ -78,72 +91,133 @@ export function Game({ ev, t, lang, me, live, onExit }) {
       const r = wrap.current.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1)
       c.width = r.width * dpr; c.height = r.height * dpr; c.style.width = r.width + 'px'; c.style.height = r.height + 'px'
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const s = Math.min(r.width / 112, r.height / 80)
-      view.current = { w: r.width, h: r.height, s, cx: r.width / 2, cy: r.height / 2 - 50 * 0.62 * s + 10 }
+      view.current = { w: r.width, h: r.height, kx: r.width / 100, ky: r.height / 100 }
     }
     resize()
     const ro = new ResizeObserver(resize); ro.observe(wrap.current)
-    const P = (x, y) => { const v = view.current; return [v.cx + (x - y) * 0.866 * v.s * 0.62, v.cy + (x + y) * 0.5 * v.s * 0.62] }
+    const X = (x) => x * view.current.kx, Y = (y) => y * view.current.ky
+    const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(X(x), Y(y), X(w), Y(h), r) }
 
     const frame = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now
-      const { w, h } = view.current
-      ctx.clearRect(0, 0, w, h)
-      // floor
-      const corners = [P(0, 0), P(100, 0), P(100, 100), P(0, 100)]
-      ctx.beginPath(); corners.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath()
-      const g = ctx.createLinearGradient(0, corners[0][1], 0, corners[2][1]); g.addColorStop(0, '#1a0b2e'); g.addColorStop(1, '#0c0716')
-      ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(189,47,255,.6)'; ctx.lineWidth = 1.5; ctx.stroke()
-      ctx.strokeStyle = 'rgba(189,47,255,.12)'; ctx.lineWidth = 1
-      for (let i = 10; i < 100; i += 10) {
-        let [a, b] = P(i, 0), [c2, d] = P(i, 100); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c2, d); ctx.stroke()
-        ;[a, b] = P(0, i); [c2, d] = P(100, i); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c2, d); ctx.stroke()
+      const { w, h } = view.current, beat = (Math.sin(now / 230) + 1) / 2
+      // river
+      const rg = ctx.createLinearGradient(0, 0, 0, Y(12)); rg.addColorStop(0, '#0b2140'); rg.addColorStop(1, '#123a5c')
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, w, Y(12))
+      ctx.strokeStyle = 'rgba(160,220,255,.35)'; ctx.lineWidth = 1.2
+      for (let row = 0; row < 3; row++) {
+        ctx.beginPath()
+        for (let x = 0; x <= w; x += 6) { const y = Y(2.5 + row * 3.4) + Math.sin(x / 18 + now / 520 + row * 2) * 2; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }
+        ctx.stroke()
       }
-      // river edge (top) with moving shimmer
-      for (let i = 0; i < 100; i += 4) {
-        const [x, y] = P(i, -3 + Math.sin(now / 600 + i / 6) * 0.8)
-        ctx.fillStyle = `rgba(76,201,255,${0.25 + 0.2 * Math.sin(now / 400 + i)})`; ctx.fillRect(x - 6, y - 1, 12, 2)
+      // deck planks
+      ctx.fillStyle = '#1b1322'; ctx.fillRect(0, Y(12), w, h - Y(12))
+      for (let y = 12, i = 0; y < 100; y += 3.2, i++) {
+        ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.018)' : 'rgba(0,0,0,.18)'; ctx.fillRect(0, Y(y), w, Y(3.2))
+        ctx.fillStyle = 'rgba(0,0,0,.35)'; for (let x = (i * 23) % 40; x < 100; x += 40) ctx.fillRect(X(x), Y(y), 1, Y(3.2))
       }
-      // zones
-      ZONES.forEach((z) => {
-        const [x, y] = P(z.x, z.y), v = view.current, rx = z.r * v.s * 0.62 * 0.9, pulse = 1 + Math.sin(now / 500 + z.x) * 0.06
-        ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.55)
-        ctx.beginPath(); ctx.arc(0, 0, rx * pulse, 0, Math.PI * 2)
-        ctx.fillStyle = z.c + '22'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = z.c; ctx.shadowColor = z.c; ctx.shadowBlur = 18; ctx.stroke()
-        ctx.restore()
-        if (z.id === 'music') { // DJ booth + light beams
-          for (let k = 0; k < 4; k++) {
-            const ang = Math.sin(now / 700 + k * 1.7) * 0.7 + Math.PI / 2
-            ctx.beginPath(); ctx.moveTo(x, y - 30); ctx.lineTo(x + Math.cos(ang) * 160 - 20, y - 30 + Math.sin(ang) * 160); ctx.lineTo(x + Math.cos(ang) * 160 + 20, y - 30 + Math.sin(ang) * 160); ctx.closePath()
-            ctx.fillStyle = ['rgba(202,0,255,.08)', 'rgba(76,201,255,.07)', 'rgba(255,95,162,.07)', 'rgba(218,141,255,.08)'][k]; ctx.fill()
-          }
-        }
-        ctx.font = '26px system-ui'; ctx.textAlign = 'center'; ctx.fillText(z.ic, x, y - 6 + Math.sin(now / 400 + z.y) * 2)
-        ctx.font = '700 10px Inter, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(t.zones[z.id].toUpperCase(), x, y + 16)
+      // railing
+      ctx.strokeStyle = '#6b5a7a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, Y(12)); ctx.lineTo(w, Y(12)); ctx.stroke()
+      ctx.fillStyle = '#8b789c'; for (let x = 2; x < 100; x += 8) { ctx.beginPath(); ctx.arc(X(x), Y(12), 2, 0, 7); ctx.fill() }
+      // dance floor tiles that pulse with the beat
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) {
+        const on = (Math.floor(now / 470) + i * 3 + j * 5) % 4 === 0
+        ctx.fillStyle = on ? ['rgba(202,0,255,.35)', 'rgba(76,201,255,.3)', 'rgba(255,95,162,.3)'][(i + j) % 3] : 'rgba(255,255,255,.035)'
+        rr(32 + i * 6, 31 + j * 5.2, 5.4, 4.7, 3); ctx.fill()
+      }
+      // stage + DJ booth + speakers
+      ctx.fillStyle = '#2a1640'; rr(31, 14.5, 38, 14, 10); ctx.fill(); ctx.strokeStyle = 'rgba(202,0,255,.8)'; ctx.lineWidth = 1.5; ctx.stroke()
+      ctx.fillStyle = '#0d0912'; rr(42, 17, 16, 5, 4); ctx.fill()
+      ctx.fillStyle = '#3a2856'; ctx.beginPath(); ctx.arc(X(46), Y(19.5), Y(1.6), 0, 7); ctx.arc(X(54), Y(19.5), Y(1.6), 0, 7); ctx.fill()
+      ;[34, 62].forEach((sx) => {
+        ctx.fillStyle = '#0d0912'; rr(sx, 18, 4.5, 8, 3); ctx.fill()
+        ctx.strokeStyle = `rgba(218,141,255,${0.4 + beat * 0.5})`; ctx.lineWidth = 1.5
+        ctx.beginPath(); ctx.arc(X(sx + 2.25), Y(22), 3 + beat * 4, 0, 7); ctx.stroke()
       })
-      // agents: move, then draw back-to-front
+      // bar counter with stools and bottles
+      ctx.fillStyle = '#3b2418'; rr(85, 37, 9, 38, 8); ctx.fill(); ctx.fillStyle = '#5a3824'; rr(85, 37, 3, 38, 6); ctx.fill()
+      for (let y = 40; y < 74; y += 4) { ctx.fillStyle = ['#3ee08f', '#ffb648', '#4cc9ff', '#ff5fa2'][(y / 4) % 4 | 0]; ctx.beginPath(); ctx.arc(X(91.5), Y(y), 2.2, 0, 7); ctx.fill() }
+      ctx.fillStyle = '#2c2238'; for (let y = 41; y < 74; y += 6.5) { ctx.beginPath(); ctx.arc(X(81), Y(y), Y(1.5), 0, 7); ctx.fill() }
+      // big screen on the left wall + light cone
+      const cone = ctx.createLinearGradient(X(7), 0, X(26), 0); cone.addColorStop(0, `rgba(76,201,255,${0.16 + Math.random() * 0.03})`); cone.addColorStop(1, 'rgba(76,201,255,0)')
+      ctx.fillStyle = cone; ctx.beginPath(); ctx.moveTo(X(7), Y(37)); ctx.lineTo(X(26), Y(30)); ctx.lineTo(X(26), Y(70)); ctx.lineTo(X(7), Y(63)); ctx.fill()
+      ctx.fillStyle = '#4cc9ff'; rr(4, 37, 3, 26, 3); ctx.fill()
+      // shout-out speaker tower
+      ctx.fillStyle = '#2b2033'; rr(9, 84, 10, 9, 6); ctx.fill()
+      ctx.strokeStyle = `rgba(255,182,72,${0.3 + beat * 0.5})`; ctx.lineWidth = 1.5
+      for (let k = 1; k <= 2; k++) { ctx.beginPath(); ctx.arc(X(14), Y(88.5), 8 + k * 6 + beat * 3, -1.2, 0.2); ctx.stroke() }
+      // poll kiosk with live mini bars
+      ctx.fillStyle = '#2b2033'; rr(69, 85, 11, 8, 5); ctx.fill()
+      ;[0, 1, 2].forEach((k) => { ctx.fillStyle = '#ff5fa2'; const bh = 2 + ((Math.sin(now / 700 + k * 2) + 1) / 2) * 4; ctx.fillRect(X(71.5 + k * 3), Y(91.5) - Y(bh), X(1.8), Y(bh)) })
+      // plants in the corners
+      ;[[3, 16], [97, 16], [3, 97], [97, 97], [26, 96]].forEach(([px, py], k) => {
+        ctx.fillStyle = '#1f4d32'; ctx.beginPath(); ctx.arc(X(px), Y(py), 11, 0, 7); ctx.fill()
+        ctx.fillStyle = '#2f7a4a'; for (let l = 0; l < 6; l++) { const an = l + k; ctx.beginPath(); ctx.ellipse(X(px) + Math.cos(an) * 6, Y(py) + Math.sin(an) * 6, 6, 3, an, 0, 7); ctx.fill() }
+      })
+      // entrance mat
+      ctx.fillStyle = 'rgba(189,47,255,.25)'; rr(44, 96.5, 12, 3.5, 4); ctx.fill()
+
+      // agents
       const A = ag.current
       A.forEach((a) => {
         const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy)
-        if (d > 0.6) { a.x += (dx / d) * a.sp * dt; a.y += (dy / d) * a.sp * dt; a.moving = true }
-        else { a.moving = false; a.wait -= dt; if (a.wait <= 0 && !a.me) { const z = Math.random() < 0.55 ? ZONES[Math.floor(Math.random() * ZONES.length)] : null; a.tx = z ? z.x + rnd(-8, 8) : rnd(18, 82); a.ty = z ? z.y + rnd(4, 10) : rnd(25, 85); a.wait = rnd(2, 6) } }
+        if (d > 0.6) { a.x += (dx / d) * a.sp * dt; a.y += (dy / d) * a.sp * dt; a.moving = true; a.dir = Math.atan2(dy * view.current.ky, dx * view.current.kx) }
+        else {
+          a.moving = false; a.wait -= dt
+          if (a.wait <= 0 && !a.me) {
+            const z = Math.random() < 0.6 ? ZONES[Math.floor(Math.random() * ZONES.length)] : null
+            const [tx, ty] = z ? spotNear(z) : [rnd(30, 70), rnd(31, 46)] // otherwise dance
+            a.tx = tx; a.ty = ty; a.wait = rnd(2, 6)
+          }
+        }
       })
-      ;[...A].sort((p, q) => p.x + p.y - (q.x + q.y)).forEach((a) => {
-        const [x, y] = P(a.x, a.y), bob = a.moving ? Math.abs(Math.sin(now / 110 + a.ph)) * 4 : Math.sin(now / 600 + a.ph) * 1.2
-        ctx.beginPath(); ctx.ellipse(x, y, 9, 4, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill()
-        if (a.me) { ctx.beginPath(); ctx.ellipse(x, y, 15 + Math.sin(now / 250) * 2, 7, 0, 0, Math.PI * 2); ctx.strokeStyle = '#CA00FF'; ctx.lineWidth = 2; ctx.shadowColor = '#CA00FF'; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0 }
-        // body
-        ctx.fillStyle = a.c; ctx.beginPath(); ctx.roundRect(x - 6, y - 18 - bob, 12, 14, 5); ctx.fill()
-        // head
-        ctx.font = (a.me ? '19px' : '16px') + ' system-ui'; ctx.textAlign = 'center'; ctx.fillText(a.emoji, x, y - 20 - bob)
-        if (a.name) { ctx.font = (a.me ? '700 ' : '600 ') + '9.5px Inter, sans-serif'; ctx.fillStyle = a.me ? '#FAECFF' : 'rgba(255,255,255,.75)'; ctx.fillText(a.name, x, y + 12) }
+      ;[...A].sort((p, q) => p.y - q.y).forEach((a) => {
+        const x = X(a.x), y = Y(a.y), sway = a.moving ? Math.sin(now / 90 + a.ph) : Math.sin(now / 300 + a.ph) * 0.4
+        ctx.save(); ctx.translate(x, y)
+        ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(1.5, 2.5, 9, 7, 0, 0, 7); ctx.fill()
+        if (a.me) { ctx.strokeStyle = '#CA00FF'; ctx.lineWidth = 2; ctx.shadowColor = '#CA00FF'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(0, 0, 14 + Math.sin(now / 250) * 2, 0, 7); ctx.stroke(); ctx.shadowBlur = 0 }
+        ctx.rotate(a.dir)
+        if (a.moving) { ctx.fillStyle = '#15101c'; ctx.beginPath(); ctx.ellipse(3 + sway * 3, -3, 2.6, 1.8, 0, 0, 7); ctx.ellipse(3 - sway * 3, 3, 2.6, 1.8, 0, 0, 7); ctx.fill() }
+        ctx.fillStyle = a.shirt; ctx.beginPath(); ctx.ellipse(0, 0, 5, 8.5, 0, 0, 7); ctx.fill()
+        ctx.fillStyle = a.skin; ctx.beginPath(); ctx.arc(1, 0, 4.6, 0, 7); ctx.fill()
+        ctx.fillStyle = a.hair; ctx.beginPath(); ctx.arc(0, 0, 4.8, Math.PI * 0.55, Math.PI * 1.45); ctx.fill()
+        ctx.restore()
+        if (a.name && (showNames.current || a.me)) {
+          ctx.font = (a.me ? '800 ' : '600 ') + '9px Inter, sans-serif'; ctx.textAlign = 'center'
+          const tw = ctx.measureText(a.name).width + 8
+          ctx.fillStyle = a.me ? '#CA00FF' : 'rgba(8,6,13,.7)'; ctx.beginPath(); ctx.roundRect(x - tw / 2, y + 11, tw, 13, 6); ctx.fill()
+          ctx.fillStyle = '#fff'; ctx.fillText(a.name, x, y + 20.5)
+        }
         if (a.bubble && a.bubble.until > now) {
           const txt = a.bubble.text.length > 26 ? a.bubble.text.slice(0, 25) + '…' : a.bubble.text
-          ctx.font = '600 11px Inter, sans-serif'; const bw = ctx.measureText(txt).width + 16
-          ctx.fillStyle = 'rgba(250,236,255,.95)'; ctx.beginPath(); ctx.roundRect(x - bw / 2, y - 62 - bob, bw, 22, 10); ctx.fill()
-          ctx.beginPath(); ctx.moveTo(x - 5, y - 40 - bob); ctx.lineTo(x + 5, y - 40 - bob); ctx.lineTo(x, y - 34 - bob); ctx.fill()
-          ctx.fillStyle = '#1a0b2e'; ctx.fillText(txt, x, y - 47 - bob)
+          ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center'; const bw = ctx.measureText(txt).width + 16
+          ctx.fillStyle = '#FAECFF'; ctx.beginPath(); ctx.roundRect(x - bw / 2, y - 38, bw, 22, 10); ctx.fill()
+          ctx.beginPath(); ctx.moveTo(x - 5, y - 16.5); ctx.lineTo(x + 5, y - 16.5); ctx.lineTo(x, y - 10); ctx.fill()
+          ctx.fillStyle = '#1a0b2e'; ctx.fillText(txt, x, y - 23)
         }
+      })
+      // string lights over everything
+      for (let s2 = 0; s2 < 2; s2++) {
+        const y0 = 34 + s2 * 30
+        ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1; ctx.beginPath()
+        for (let x = 0; x <= 100; x += 2) { const y = y0 + Math.sin((x / 100) * Math.PI * 2) * 3; x ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)) }
+        ctx.stroke()
+        for (let x = 4; x < 100; x += 8) {
+          const y = y0 + Math.sin((x / 100) * Math.PI * 2) * 3, glow = 0.55 + 0.45 * Math.sin(now / 600 + x)
+          ctx.fillStyle = (x / 8) % 2 < 1 ? `rgba(255,210,122,${glow})` : `rgba(218,141,255,${glow})`
+          ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(X(x), Y(y), 2.4, 0, 7); ctx.fill(); ctx.shadowBlur = 0
+        }
+      }
+      // zone tags
+      ZONES.forEach((z) => {
+        const label = z.ic + ' ' + t.zones[z.id]
+        ctx.font = '700 10px Inter, sans-serif'; ctx.textAlign = 'center'
+        const tw = ctx.measureText(label).width + 14
+        const lx = Math.min(w - tw / 2 - 4, Math.max(tw / 2 + 4, X(z.x))), ly = z.id === 'music' ? Y(z.y - 9) : z.id === 'menu' ? Y(z.y - z.h / 2 - 4) : Y(z.y) - (z.id === 'stream' ? 0 : 18)
+        const lxx = z.id === 'stream' ? X(z.x) + tw / 2 + 4 : lx
+        ctx.fillStyle = 'rgba(8,6,13,.78)'; ctx.strokeStyle = z.c; ctx.lineWidth = 1.2
+        ctx.beginPath(); ctx.roundRect(lxx - tw / 2, ly - 10, tw, 19, 10); ctx.fill(); ctx.stroke()
+        ctx.fillStyle = '#fff'; ctx.fillText(label, lxx, ly + 3.5)
       })
       raf = requestAnimationFrame(frame)
     }
@@ -153,16 +227,12 @@ export function Game({ ev, t, lang, me, live, onExit }) {
 
   // Tap: a zone opens its feature, the floor moves your character there
   const onTap = (e) => {
-    const r = cv.current.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top
-    const v = view.current, k = v.s * 0.62
-    const P = (x, y) => [v.cx + (x - y) * 0.866 * k, v.cy + (x + y) * 0.5 * k]
-    const hit = ZONES.find((z) => { const [x, y] = P(z.x, z.y); return Math.hypot(mx - x, (my - y) * 1.6) < z.r * k * 1.1 + 14 })
-    // inverse iso projection
-    const a = (mx - v.cx) / (0.866 * k), b = (my - v.cy) / (0.5 * k)
-    const wx = Math.max(3, Math.min(97, (a + b) / 2)), wy = Math.max(3, Math.min(97, (b - a) / 2))
+    const r = cv.current.getBoundingClientRect(), v = view.current
+    const wx = (e.clientX - r.left) / v.kx, wy = (e.clientY - r.top) / v.ky
+    const hit = ZONES.find((z) => Math.abs(wx - z.x) < z.w / 2 + 5 && Math.abs(wy - z.y) < z.h / 2 + 5)
     const mine = ag.current.find((q) => q.me)
-    if (mine) { mine.tx = hit ? hit.x : wx; mine.ty = hit ? hit.y + 8 : wy }
-    if (hit) setTimeout(() => setSheet(hit.id), 350)
+    if (mine) { const [tx, ty] = hit ? spotNear(hit) : [Math.max(4, Math.min(96, wx)), Math.max(15, Math.min(97, wy))]; mine.tx = tx; mine.ty = ty }
+    if (hit) setTimeout(() => setSheet(hit.id), 400)
   }
 
   const here = live.participants.filter((p) => p.status === 'arrived').length
@@ -177,10 +247,35 @@ export function Game({ ev, t, lang, me, live, onExit }) {
 
   return (
     <div className="game">
-      <div className="g-hud">
-        <button className="g-x" onClick={onExit} aria-label={t.back}>←</button>
-        <div className="g-hud-t"><b>{L(ev.title, lang)}</b><small>📍 {here} {t.atVenue} · {t.tapHint}</small></div>
+      <div className="g-hero" style={{ backgroundImage: `url(${ev.cover_url})` }}>
+        <div className="g-hero-shade" />
+        <div className="g-top">
+          <button className="g-x" onClick={onExit} aria-label={t.back}>←</button>
+          <span className="g-live">● {t.live}</span>
+          <span className="grow" />
+          <button className="g-x" onClick={() => setPanel(panel === 'help' ? null : 'help')} aria-label={t.help}>?</button>
+          <button className="g-x" onClick={() => setPanel(panel === 'settings' ? null : 'settings')} aria-label={t.settings}>⚙</button>
+        </div>
+        <div className="g-hero-t">
+          <span className="kicker">{ev.venue_name} · {ev.organizer_name}</span>
+          <h2>{L(ev.title, lang)}</h2>
+          <small>📍 {here} {t.atVenue} · {live.participants.length} {t.going} · {t.tapHint}</small>
+        </div>
       </div>
+      {panel === 'help' && (
+        <div className="g-pop">
+          <b>{t.help}</b>
+          {ZONES.map((z) => <p key={z.id}><span style={{ color: z.c }}>{z.ic} {t.zones[z.id]}</span> — {t.zoneHelp[z.id]}</p>)}
+          <p className="muted small">{t.walkHelp}</p>
+        </div>
+      )}
+      {panel === 'settings' && (
+        <div className="g-pop">
+          <b>{t.settings}</b>
+          <label className="row between"><span>{t.showNames}</span><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} /></label>
+          <button className="btn-ghost" onClick={() => { setPanel(null); onLeavePlace() }}>🚪 {t.leavePlace}</button>
+        </div>
+      )}
       <div className="g-world" ref={wrap}><canvas ref={cv} onClick={onTap} /></div>
 
       <div className="g-fabs">
@@ -196,6 +291,13 @@ export function Game({ ev, t, lang, me, live, onExit }) {
           <button className="fab" onClick={() => setReqOpen(!reqOpen)}><span>{reqOpen ? '✕' : '🙋'}</span><small>{t.requests}</small></button>
         </div>
         <button className="fab neon" onClick={() => setSheet('menu')}><span>🍹</span><small>{t.menu}</small></button>
+      </div>
+
+      <div className="g-simbar">
+        <span>🧪 {t.sim}</span>
+        <button onClick={onCrowd}>👥 {t.crowd}</button>
+        <button onClick={onVenue}>📺 {t.venue}</button>
+        <button onClick={onLeavePlace}>🚪 {t.leavePlace}</button>
       </div>
 
       {sheet && (
