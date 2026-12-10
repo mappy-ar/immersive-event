@@ -3,7 +3,7 @@
 > Built in 90 minutes at **Supabase Builder Day · Rosario** (Dec 10, 2026).
 
 **Mappy Live** turns any event into an experience that starts the moment you decide to go.
-It is a new product born inside [Mappy](https://mappy.com.ar), the platform that gets Rosario off the screen and out into the city.
+It is a new product born inside **Mappy**, the platform that gets Rosario off the screen and out into the city.
 
 ## The flow
 
