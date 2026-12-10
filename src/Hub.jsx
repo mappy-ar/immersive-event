@@ -59,7 +59,7 @@ function Pre({ ev, t, lang, live, onLeave }) {
     <div className="pre">
       <div className="group">
         <div className="g-row"><Ic n="cal" /><span className="cap">{d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
-        <div className="g-row"><Ic n="clock" /><span>{d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })} hs</span></div>
+        <div className="g-row"><Ic n="clock" /><span>{d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', hour12: false })} hs</span></div>
         <div className="g-row"><Ic n="pin" /><span>{ev.venue_name}<small>{ev.address}</small></span></div>
         <div className="g-row"><Ic n="mic" /><span>{ev.organizer_name}</span></div>
       </div>

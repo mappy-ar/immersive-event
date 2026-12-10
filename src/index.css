@@ -87,7 +87,7 @@ p { margin: 0; }
 @keyframes fadein { from { opacity: 0; } }
 
 /* Widget */
-.widget { position: absolute; top: 42px; left: 12px; right: 12px; z-index: 45; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; padding: 9px 14px; border-radius: 18px; background: rgba(21,16,32,.88); backdrop-filter: blur(14px); border: 1px solid var(--deep); box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: drop .5s ease both; }
+.widget { position: relative; flex: none; margin: 42px 12px 8px; z-index: 45; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; padding: 9px 14px; border-radius: 18px; background: rgba(21,16,32,.88); backdrop-filter: blur(14px); border: 1px solid var(--deep); box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: drop .5s ease both; }
 @keyframes drop { from { transform: translateY(-30px); opacity: 0; } }
 .w-dot { grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 10px var(--brand); }
 .w-title { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -101,8 +101,9 @@ p { margin: 0; }
 @keyframes blink { 50% { opacity: .3; } }
 .screen:has(+ *) { }
 .phone:has(.widget) .screen { padding-top: 0; }
-.phone:has(.widget) .list { padding-top: 112px; }
-.phone:has(.widget) .back { top: 112px; }
+.phone:has(.widget) .list { padding-top: 8px; }
+.phone:has(.widget) .back { top: 12px; }
+.phone:has(.widget) .syn-hero { height: 320px; }
 
 /* Hub */
 /* Hub header, Mappy event-page style: contained cover over its own blur */
@@ -185,8 +186,7 @@ p { margin: 0; }
   .notch { display: none; }
   .langs.in-phone { display: flex; top: 12px; }
   .list { padding-top: 20px; }
-  .widget { top: 10px; } .back { top: 12px; }
-  .phone:has(.widget) .list { padding-top: 84px; } .phone:has(.widget) .back { top: 80px; }
+  .widget { margin-top: 10px; } .back { top: 12px; }
   .phone:has(.widget) .langs.in-phone { display: none; }
   .sim { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; max-width: none; transform: translateY(calc(100% - 0px)); transition: transform .3s; }
   .sim.open { transform: none; }
